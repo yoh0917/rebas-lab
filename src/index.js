@@ -5,8 +5,7 @@ const sql = require('mssql');
 const app = express();
 app.use(express.json());
 
-const port = Number(process.env.PORT) || 3000;
-
+// const port = Number(process.env.PORT) || 3000;
 // const dbConfig = {
 //     user: process.env.DB_USER,
 //     password: process.env.DB_PASSWORD,
