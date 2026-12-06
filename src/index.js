@@ -13,6 +13,7 @@ const pool = new Pool({
     port: Number(process.env.PGPORT),
     database: process.env.PGDATABASE,
     user: process.env.PGUSER,
+    ssl: { rejectUnauthorized: false }
     // password: process.env.PGPASSWORD,
 });
 
