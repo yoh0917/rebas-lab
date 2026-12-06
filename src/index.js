@@ -74,8 +74,8 @@ async function start() {
         await pool.query('SELECT 1');
         console.log('Connected to PostgreSQL pool');
 
-        const server = app.listen(port, () => {
-            console.log(`Server listening on http://localhost:${port}`);
+        const server = app.listen(port, '0.0.0.0', () => {
+            console.log(`Server listening on http://'0.0.0.0':${port}`);
         });
 
         const shutdown = async (signal) => {
