@@ -1,103 +1,66 @@
 require('dotenv').config();
 const express = require('express');
 const { Pool } = require('pg');
+const { createApiRouter, isAuthenticated, validateGameBundle } = require('./api');
+const { createPagesRouter } = require('./pages');
 
 const app = express();
-app.use(express.json());
-
 const port = Number(process.env.PORT) || 3000;
 
-// 使用 Neon 或雲端 PostgreSQL 時必須開啟 ssl: { rejectUnauthorized: false }
+function getPostgresSslOptions(mode = process.env.PGSSLMODE) {
+    if (!mode || mode.toLowerCase() === 'disable') return false;
+    if (mode.toLowerCase() === 'require') return { rejectUnauthorized: false };
+    throw new Error(`Unsupported PGSSLMODE "${mode}". Use "disable" or "require".`);
+}
+
 const pool = new Pool({
     host: process.env.PGHOST,
-    port: Number(process.env.PGPORT),
+    port: Number(process.env.PGPORT) || 5432,
     database: process.env.PGDATABASE,
     user: process.env.PGUSER,
-    ssl: { rejectUnauthorized: false }
-    // password: process.env.PGPASSWORD,
+    password: process.env.PGPASSWORD,
+    ssl: getPostgresSslOptions()
 });
 
-// 健康檢查：確認 Express 運作與資料庫連線池狀態
-app.get('/health', async (req, res) => {
-    try {
-        await pool.query('SELECT 1 AS ok');
-        res.json({ status: 'ok', db: 'connected' });
-    } catch (err) {
-        console.error('GET /health error:', err);
-        res.status(503).json({ status: 'error', db: 'disconnected', message: 'Database health check failed' });
+app.use(express.json({ limit: '25mb' }));
+app.use(createApiRouter(pool));
+app.use(createPagesRouter(isAuthenticated));
+
+app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
+        return res.status(400).json({ error: 'JSON 格式無效' });
     }
-});
-
-// 取得所有 items
-app.get('/items', async (req, res) => {
-    try {
-        const result = await pool.query(
-            'SELECT sn, name, quantity, created_at FROM items ORDER BY sn DESC'
-        );
-        res.json(result.rows);
-    } catch (err) {
-        console.error('GET /items error:', err);
-        res.status(500).json({ error: 'Failed to fetch items' });
-    }
-});
-
-// 新增一筆 item 並回傳剛建立的紀錄
-app.post('/items', async (req, res) => {
-    const { name, quantity } = req.body ?? {};
-
-    const parsedQuantity = Number(quantity);
-
-    if (!name || typeof name !== 'string' || !name.trim()) {
-        return res.status(400).json({ error: 'name is required' });
-    }
-    if (!Number.isInteger(parsedQuantity) || parsedQuantity < 0) {
-        return res.status(400).json({ error: 'quantity must be a non-negative integer' });
-    }
-
-    try {
-        const result = await pool.query(
-            `INSERT INTO items (name, quantity)
-             VALUES ($1, $2)
-             RETURNING sn, name, quantity, created_at`,
-            [name.trim(), parsedQuantity]
-        );
-
-        res.status(201).json(result.rows[0]);
-    } catch (err) {
-        console.error('POST /items error:', err);
-        res.status(500).json({ error: 'Failed to create item' });
-    }
+    if (error.status === 413) return res.status(413).json({ error: '請求資料超過 25 MB 上限' });
+    console.error('Unhandled request error:', error);
+    res.status(500).json({ error: '伺服器處理請求時發生錯誤' });
 });
 
 async function start() {
     try {
-        const server = app.listen(port, '0.0.0.0', () => {
-            console.log(`Server listening on http://'0.0.0.0':${port}`);
-        });
-        // 啟動前先測試一次連線是否正常
+        const server = app.listen(port, '0.0.0.0', () => console.log(`Server listening on port ${port}`));
         await pool.query('SELECT 1');
         console.log('Connected to PostgreSQL pool');
-
-
         const shutdown = async (signal) => {
             console.log(`Received ${signal}, closing server and PostgreSQL pool...`);
             server.close(async () => {
                 try {
                     await pool.end();
                     process.exit(0);
-                } catch (closeErr) {
-                    console.error('Error closing PostgreSQL pool:', closeErr);
+                } catch (error) {
+                    console.error('Error closing PostgreSQL pool:', error);
                     process.exit(1);
                 }
             });
         };
-
         process.on('SIGINT', () => shutdown('SIGINT'));
         process.on('SIGTERM', () => shutdown('SIGTERM'));
-    } catch (err) {
-        console.error('Failed to connect to PostgreSQL:', err);
+    } catch (error) {
+        console.error(error);
         process.exit(1);
     }
 }
 
-start();
+if (require.main === module) start();
+
+module.exports = { app, pool, validateGameBundle, getPostgresSslOptions };

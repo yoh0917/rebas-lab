@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理者登入 — RE:BASE</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body class="admin-page">
+  <header class="topbar"><a class="brand" href="/">RE<span>:</span>BASE <small>BASEBALL DATA</small></a><a class="admin-link" href="/">返回首頁 <span aria-hidden="true">↗</span></a></header>
+  <main class="auth-card">
+    <p class="eyebrow">ADMIN ACCESS</p>
+    <h1>管理者登入</h1>
+    <p class="muted">登入後即可匯入或更新比賽資料。</p>
+    <form id="login-form">
+      <label>帳號<input name="username" autocomplete="username" required></label>
+      <label>密碼<input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="login-message" class="form-message" role="alert"></p>
+      <button class="primary-button" type="submit">登入管理介面 <span>→</span></button>
+    </form>
+  </main>
+</body>
+</html>

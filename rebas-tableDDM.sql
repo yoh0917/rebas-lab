@@ -174,7 +174,7 @@ CREATE TABLE "Event" (
 
 CREATE TABLE "Runner" (
     "id"                BIGSERIAL PRIMARY KEY,
-    "eventId"           BIGINT NOT NULL REFERENCES "pa"("id") ON DELETE CASCADE,
+    "eventId"           BIGINT NOT NULL REFERENCES "Event"("id") ON DELETE CASCADE,
     "runnerSeq"         SMALLINT NOT NULL,             -- 該事件 runners 陣列內序號（1-based）
 
     -- 跑壘型態與人員
