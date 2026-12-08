@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,10 +9,12 @@
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
 </head>
+
 <body>
   <header class="topbar">
     <a class="brand" href="/">RE<span>:</span>BASE <small>BASEBALL DATA</small></a>
-    <a class="admin-link" href="/admin">管理者登入 <span aria-hidden="true">↗</span></a>
+    <a id="admin-link" class="admin-link" href="/admin"><span id="admin-link-label">使用者登入</span> <span
+        id="admin-link-icon" aria-hidden="true">↗</span></a>
   </header>
   <main class="page-shell">
     <section class="hero">
@@ -25,19 +28,42 @@
 
     <section class="games-section" aria-labelledby="games-heading">
       <div class="section-heading">
-        <div><p class="eyebrow">GAME CENTER</p><h2 id="games-heading">比賽總覽</h2></div>
+        <div>
+          <p class="eyebrow">GAME CENTER</p>
+          <h2 id="games-heading">比賽總覽</h2>
+        </div>
         <span id="result-count" class="muted">載入中…</span>
       </div>
       <div class="toolbar">
-        <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜尋賽事、球隊或場次…" autocomplete="off"></label>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search"
+            placeholder="搜尋賽事、球隊或場次…" autocomplete="off"></label>
         <label class="sort-control">排序
-          <select id="sort"><option value="date-desc">日期：新到舊</option><option value="date-asc">日期：舊到新</option><option value="seq-asc">場次：由小到大</option><option value="seq-desc">場次：由大到小</option><option value="season-asc">賽事：A → Z</option></select>
+          <select id="sort">
+            <option value="date-desc">日期：新到舊</option>
+            <option value="date-asc">日期：舊到新</option>
+            <option value="seq-asc">場次：由小到大</option>
+            <option value="seq-desc">場次：由大到小</option>
+            <option value="season-asc">賽事：A → Z</option>
+          </select>
         </label>
       </div>
       <div class="table-wrap">
         <table class="game-table">
-          <thead><tr><th>日期 / 賽事</th><th>客隊</th><th class="score-heading">比分</th><th>主隊</th><th>場次資料</th><th></th></tr></thead>
-          <tbody id="games"><tr><td colspan="6" class="empty-state">正在載入比賽資料…</td></tr></tbody>
+          <thead>
+            <tr>
+              <th>日期 / 賽事</th>
+              <th>客隊</th>
+              <th class="score-heading">比分</th>
+              <th>主隊</th>
+              <th>場次資料</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="games">
+            <tr>
+              <td colspan="6" class="empty-state">正在載入比賽資料…</td>
+            </tr>
+          </tbody>
         </table>
       </div>
       <div id="pagination" class="pagination"></div>
@@ -45,8 +71,16 @@
     <footer><span>RE:BASEBALL DATA</span><span>GAME · PLATE APPEARANCE · PITCH</span></footer>
   </main>
   <dialog id="game-dialog" class="game-dialog">
-    <div class="dialog-head"><div><p class="eyebrow">GAME DETAILS</p><h2 id="dialog-title">比賽詳情</h2></div><button id="close-dialog" class="icon-button" aria-label="關閉">×</button></div>
-    <div id="dialog-content" class="dialog-content"><p class="muted">載入中…</p></div>
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">GAME DETAILS</p>
+        <h2 id="dialog-title">比賽詳情</h2>
+      </div><button id="close-dialog" class="icon-button" aria-label="關閉">×</button>
+    </div>
+    <div id="dialog-content" class="dialog-content">
+      <p class="muted">載入中…</p>
+    </div>
   </dialog>
 </body>
+
 </html>
