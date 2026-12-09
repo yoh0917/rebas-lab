@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>資料匯入 — RE:BASE</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/admin.js" defer></script>
+  <title>單場資料匯入 — RE:BASE</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="/import/import.js" defer></script>
 </head>
 <body class="admin-page">
   <header class="topbar"><a class="brand" href="/">RE<span>:</span>BASE <small>BASEBALL DATA</small></a><div class="header-actions"><span class="admin-status">管理者已登入</span><button id="logout" class="text-button">登出</button></div></header>
   <main class="admin-shell">
     <p class="eyebrow">DATA MANAGEMENT</p>
-    <h1>比賽資料匯入</h1>
-    <p class="muted admin-intro">匯入單場或批次比賽 JSON。相同賽事與場次將覆蓋更新，並以新資料取代該場既有打席與事件紀錄。</p>
+    <h1>單場比賽資料匯入</h1>
+    <p class="muted admin-intro">匯入一場比賽的 JSON。相同賽事與場次將覆蓋更新，並以新資料取代該場既有打席與事件紀錄。</p>
     <section class="import-card">
-      <div class="import-card-heading"><div><h2>選擇 JSON 檔案</h2><p>單場物件或以 <code>games</code> 包裝的多場陣列，最多 500 場。</p></div><span class="upload-mark" aria-hidden="true">↑</span></div>
+      <div class="import-card-heading"><div><h2>選擇 JSON 檔案</h2><p>每次僅匯入一場比賽，包含六張資料表資料。</p></div><span class="upload-mark" aria-hidden="true">↑</span></div>
       <label id="file-drop" class="file-drop">
         <input id="json-file" type="file" accept=".json,application/json">
         <span class="file-icon" aria-hidden="true">＋</span>
         <strong id="file-label">拖放檔案至此，或點擊選擇</strong>
-        <small>JSON 格式，檔案上限 25 MB</small>
+        <small>單場 JSON，檔案上限 25 MB</small>
       </label>
       <div class="format-note"><strong>資料格式</strong><pre>{
   "game": { "seasonId": "CPBL-2025", "season": "中職 2025", "seq": 1, "gameDate": "2025-04-01", "awayTeamId": "A", "awayTeam": "客隊", "homeTeamId": "H", "homeTeam": "主隊" },

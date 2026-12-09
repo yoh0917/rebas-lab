@@ -6,15 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="瀏覽比賽、打席與逐球棒球數據。">
   <title>RE:BASE — 棒球數據</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="/index.js" defer></script>
 </head>
 
 <body>
   <header class="topbar">
     <a class="brand" href="/">RE<span>:</span>BASE <small>BASEBALL DATA</small></a>
-    <a id="admin-link" class="admin-link" href="/admin"><span id="admin-link-label">使用者登入</span> <span
-        id="admin-link-icon" aria-hidden="true">↗</span></a>
+    <div class="header-actions">
+      <a id="admin-link" class="admin-link" href="/login">使用者登入 <span aria-hidden="true">↗</span></a>
+      <button id="logout" class="text-button" hidden>登出</button>
+    </div>
   </header>
   <main class="page-shell">
     <section class="hero">

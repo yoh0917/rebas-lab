@@ -1,8 +1,8 @@
 require('dotenv').config();
 const express = require('express');
 const { Pool } = require('pg');
-const { createApiRouter, isAuthenticated, validateGameBundle } = require('./api');
-const { createPagesRouter } = require('./pages');
+const { createApiRouter, isAuthenticated } = require('./routes/api');
+const { createPagesRouter } = require('./routes/pages');
 const https = require('https');
 
 const app = express();
@@ -64,4 +64,4 @@ async function start() {
 
 if (require.main === module) start();
 
-module.exports = { app, pool, validateGameBundle, getPostgresSslOptions };
+module.exports = { app, pool, getPostgresSslOptions };

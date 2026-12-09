@@ -5,43 +5,34 @@ const resultCount = document.querySelector('#result-count');
 const pagination = document.querySelector('#pagination');
 const dialog = document.querySelector('#game-dialog');
 const adminLink = document.querySelector('#admin-link');
+const logoutButton = document.querySelector('#logout');
 let currentPage = 1;
 let searchTimer;
 
 async function setupAdminLink() {
-  let authenticated = false;
-  const label = document.querySelector('#admin-link-label');
-  const icon = document.querySelector('#admin-link-icon');
-
-  adminLink.addEventListener('click', async (event) => {
-    if (!authenticated) return;
-    event.preventDefault();
-    try {
-      const response = await fetch('/api/logout', { method: 'POST' });
-      if (!response.ok) throw new Error('使用者登出失敗，請稍後再試。');
-      authenticated = false;
-      adminLink.href = '/admin';
-      label.textContent = '使用者登入';
-      icon.hidden = false;
-    } catch (error) {
-      window.alert(error.message);
-    }
-  });
-
   try {
     const response = await fetch('/api/auth');
     if (!response.ok) throw new Error('無法確認使用者登入狀態。');
     const auth = await response.json();
-    authenticated = auth.authenticated === true;
-    if (authenticated) {
-      adminLink.href = '#logout';
-      label.textContent = '使用者登出';
-      icon.hidden = true;
+    if (auth.authenticated) {
+      adminLink.href = '/import';
+      adminLink.innerHTML = '資料匯入 <span aria-hidden="true">↗</span>';
+      logoutButton.hidden = false;
     }
   } catch (error) {
     console.error(error);
   }
 }
+
+logoutButton.addEventListener('click', async () => {
+  try {
+    const response = await fetch('/api/logout', { method: 'POST' });
+    if (!response.ok) throw new Error('登出失敗，請稍後再試。');
+    window.location.reload();
+  } catch (error) {
+    window.alert(error.message);
+  }
+});
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);

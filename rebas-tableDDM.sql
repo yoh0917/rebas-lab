@@ -3,8 +3,8 @@ CREATE TABLE "game" (
     "seasonId"          VARCHAR(64) NOT NULL,          -- 賽事 ID，例 CPBL-2023-sk
     "season"            VARCHAR(100) NOT NULL,         -- 賽事名稱，例 中職2023年
     "seq"               INT NOT NULL,                  -- 比賽編號
-    "gameDate"          DATE NOT NULL,                 -- 比賽日期（建議用 DATE 方便日期範圍查詢）
-    "stadium"           VARCHAR(100),                -- 比賽場地
+    "date"          DATE NOT NULL,                 -- 比賽日期（建議用 DATE 方便日期範圍查詢）
+    "stadium"           VARCHAR(100) NOT NULL,                -- 比賽場地
 
     "awayTeamId"        VARCHAR(64) NOT NULL,          -- 客場球隊 ID
     "awayTeam"          VARCHAR(100) NOT NULL,         -- 客場球隊名稱
@@ -65,8 +65,8 @@ CREATE TABLE "pa" (
     ), -- 打席結果
     "RBI" SMALLINT DEFAULT 0, -- 打點
     "locationCode" VARCHAR(20), -- 擊球落點
-    "trajectory" VARCHAR(20), -- 擊球彈道
-    "hardness" VARCHAR(20), -- 擊球力道（非全部擊球結果都有）
+    "trajectory" VARCHAR(20) CHECK ("trajectory" IN ('G', 'L', 'F', 'P')), -- 滾地、平飛、高飛、內野高飛
+    "hardness" VARCHAR(20) CHECK ("hardness" IN ('S', 'M', 'H')), -- 弱、中、強（非全部擊球結果都有）
     "endAwayScores" SMALLINT NOT NULL, -- 打席結束後客場分
     "endHomeScores" SMALLINT NOT NULL, -- 打席結束後主場分
     "endOuts" SMALLINT NOT NULL, -- 打席結束後出局數
@@ -133,7 +133,7 @@ CREATE TABLE "gamePitcherBox" (
 -- CREATE INDEX "idxPitcherBoxGameId" ON "gamePitcherBoxes" ("gameId");
 -- CREATE INDEX "idxPitcherBoxPlayer" ON "gamePitcherBoxes" ("playerName");
 
-CREATE TABLE "Event" (
+CREATE TABLE "event" (
     "id"                BIGSERIAL PRIMARY KEY,
     "paId"              BIGINT NOT NULL REFERENCES "pa"("id") ON DELETE CASCADE,
     "eventSeq"          SMALLINT NOT NULL ,             -- 該打席內第幾個事件（1-based）
@@ -154,9 +154,9 @@ CREATE TABLE "Event" (
                                 'FOUL_BUNT', 'TRY_BUNT', 'BUNT', 'H')),                   -- 投球結果，例 B
     "pitchType"         VARCHAR(16) CHECK ("pitchType" IN ('FF', 'SI', 'FC', 'KN', 'SL',
                                 'CU', 'CH', 'FO', 'FS')),                   -- 球種，例 FF
-    "velocity"          NUMERIC(5, 1),                 -- 球速（非所有事件都有，可為 NULL）
-    "coordX"            NUMERIC(8, 2),                 -- X 座標（非所有事件都有，可為 NULL）
-    "coordY"            NUMERIC(8, 2),                 -- Y 座標（非所有事件都有，可為 NULL）
+    "velocity"          VARCHAR(20),                 -- 球速（非所有事件都有，可為 NULL）
+    "coordX"            VARCHAR(20),                 -- X 座標（非所有事件都有，可為 NULL）
+    "coordY"            VARCHAR(20),                 -- Y 座標（非所有事件都有，可為 NULL）
 
     -- 守備異動與跑者狀態
     "fielderNames"      JSONB,                         -- 僅在與打席陣容不同時才有值
@@ -172,9 +172,9 @@ CREATE TABLE "Event" (
 -- CREATE INDEX "idxPaEventsPitchType" ON "plateAppearanceEvents" ("pitchType");
 -- CREATE INDEX "idxPaEventsRunnersGin" ON "plateAppearanceEvents" USING GIN ("runners");
 
-CREATE TABLE "Runner" (
+CREATE TABLE "runner" (
     "id"                BIGSERIAL PRIMARY KEY,
-    "eventId"           BIGINT NOT NULL REFERENCES "Event"("id") ON DELETE CASCADE,
+    "eventId"           BIGINT NOT NULL,
     "runnerSeq"         SMALLINT NOT NULL,             -- 該事件 runners 陣列內序號（1-based）
 
     -- 跑壘型態與人員
@@ -192,7 +192,9 @@ CREATE TABLE "Runner" (
 
     "createdAt"         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
-    CONSTRAINT "uqEventRunnerSeq" UNIQUE ("eventId", "runnerSeq")
+    CONSTRAINT "uqEventRunnerSeq" UNIQUE ("eventId", "runnerSeq"),
+    CONSTRAINT "Runner_eventId_fkey" FOREIGN KEY ("eventId")
+        REFERENCES "Event"("id") ON DELETE CASCADE
 );
 
 -- CREATE INDEX "idxEventRunnersEventId" ON "eventRunners" ("eventId");
