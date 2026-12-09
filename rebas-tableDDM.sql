@@ -29,7 +29,7 @@ CREATE TABLE "pa" (
     "id" BIGSERIAL PRIMARY KEY,
     "gameId" VARCHAR(50) NOT NULL, -- 關聯至 games 表
     "paSeq" SMALLINT NOT NULL, -- 該場比賽打席流水號（維持順序用）
-
+    "side"  VARCHAR(8) NOT NULL CHECK ("side" IN ('AWAY', 'HOME')),
     -- 完全對應原始 pas 欄位
     "inning" SMALLINT NOT NULL, -- 局數
     "scored" BOOLEAN DEFAULT FALSE, -- 有得分
@@ -74,7 +74,7 @@ CREATE TABLE "pa" (
     "WPA" NUMERIC(7, 4), -- 勝率增加
     "RE24" NUMERIC(7, 4), -- 得分期望值增加
 
-    CONSTRAINT "uqGameIdpaSeq" UNIQUE ("gameId", "paSeq")
+    CONSTRAINT "uqGameIdpaSeq" UNIQUE ("gameId", "side" ,"paSeq")
 );
 
 
