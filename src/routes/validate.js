@@ -1,346 +1,272 @@
-const field = (type, options = {}) => ({ type, ...options });
-const text = (maxLength, options = {}) => field('text', { maxLength, ...options });
-const smallint = (options = {}) => field('integer', { min: -32768, max: 32767, ...options });
-const int = (options = {}) => field('integer', { min: -2147483648, max: 2147483647, ...options });
-const bool = (options = {}) => field('boolean', options);
-const json = (options = {}) => field('json', options);
-const enumText = (values, maxLength, options = {}) => text(maxLength, { values, ...options });
-const id = () => field('id');
-const optional = { nullable: true };
-const required = { required: true };
-const generatedId = id();
-const createdAt = field('timestamp');
-
-const gameFields = {
-    id: generatedId,
-    seasonId: text(64, required),
-    season: text(100, required),
-    seq: int(required),
-    date: field('date', required),
-    stadium: text(100, required),
-    awayTeamId: text(64, required),
-    awayTeam: text(100, required),
-    awayScores: json({ defaultValue: [] , array: 'score' }),
-    awayBatterBox: json({ defaultValue: [], array: 'json' }),
-    awayPitcherBox: json({ defaultValue: [], array: 'json' }),
-    awayPAList: json({ defaultValue: [] , array: 'json' }),
-    homeTeamId: text(64, required),
-    homeTeam: text(100, required),
-    homeScores: json({ defaultValue: [], array: 'score' }),
-    homeBatterBox: json({ defaultValue: [], array: 'json' }),
-    homePitcherBox: json({ defaultValue: [], array: 'json' }),
-    homePAList: json({ defaultValue: [], array: 'json' }),
-    createdAt
-};
-
-const tableFields = {
-    pa: {
-        id: generatedId,
-        gameId: text(50),
-        paSeq: smallint(required),
-        inning: smallint(required),
-        scored: bool(optional),
-        batterName: text(50, required),
-        batterHand: enumText(['R', 'L', 'S'], 1, optional),
-        pitcherName: text(50, required),
-        pitcherHand: enumText(['R', 'L'], 1, optional),
-        catcherName: text(50, required),
-        fielderNames: json(required),
-        paRound: smallint(required),
-        paOrder: smallint(required),
-        isPH: bool(optional),
-        awayScores: smallint(required),
-        homeScores: smallint(required),
-        strikes: smallint(required),
-        balls: smallint(required),
-        outs: smallint(required),
-        bases: smallint(required),
-        homeWE: text(50, required),
-        RE: text(50, required),
-        events: json({ defaultValue: [], array: 'json' }),
-        runner: json({ defaultValue: [], array: 'json' }),
-        pitchCodes: json({ ...optional, array: 'enum', values: ['S', 'SW', 'B', 'F', 'FT', 'FOUL_BUNT', 'TRY_BUNT', 'BUNT', 'H'] }),
-        results: enumText(['1B', '2B', '3B', 'HR', 'IHR', 'SO', 'uBB', 'IBB', 'HBP', 'GO', 'FO', 'FC', 'E', 'SH', 'SF', 'GIDP', 'DP', 'TP', 'IH', 'IR', 'ID', 'IGNORE'], 20, optional),
-        RBI: smallint({ defaultValue: 0, ...optional }),
-        locationCode: text(20, optional),
-        trajectory: enumText(['G', 'L', 'F', 'P'], 20, optional),
-        hardness: enumText(['S', 'M', 'H'], 20, optional),
-        endAwayScores: smallint(required),
-        endHomeScores: smallint(required),
-        endOuts: smallint(required),
-        endBases: smallint(required),
-        WPA: field('decimal', { precision: 7, scale: 4, ...optional }),
-        RE24: field('decimal', { precision: 7, scale: 4, ...optional })
-    },
-    gameBatterBox: {
-        id: generatedId,
-        gameId: id(),
-        side: enumText(['AWAY', 'HOME'], 8, required),
-        boxSeq: smallint(required),
-        playerName: text(100, required),
-        pa: smallint({ defaultValue: 0 }),
-        ab: smallint({ defaultValue: 0 }),
-        r: smallint({ defaultValue: 0 }),
-        h: smallint({ defaultValue: 0 }),
-        rbi: smallint({ defaultValue: 0 }),
-        bb: smallint({ defaultValue: 0 }),
-        so: smallint({ defaultValue: 0 }),
-        hr: smallint({ defaultValue: 0 }),
-        sb: smallint({ defaultValue: 0 }),
-        extraStats: json({ defaultValue: {}, object: true })
-    },
-    gamePitcherBox: {
-        id: generatedId,
-        gameId: id(),
-        side: enumText(['AWAY', 'HOME'], 8, required),
-        boxSeq: smallint(required),
-        playerName: text(100, required),
-        outs: smallint({ defaultValue: 0 }),
-        np: smallint({ defaultValue: 0 }),
-        h: smallint({ defaultValue: 0 }),
-        hr: smallint({ defaultValue: 0 }),
-        bb: smallint({ defaultValue: 0 }),
-        so: smallint({ defaultValue: 0 }),
-        r: smallint({ defaultValue: 0 }),
-        er: smallint({ defaultValue: 0 }),
-        decision: enumText(['W', 'L', 'HLD', 'SV', 'BS'], 8, optional),
-        extraStats: json({ defaultValue: {}, object: true })
-    },
-    event: {
-        id: generatedId,
-        // paId: id(required),
-        // eventSeq: smallint(required),
-        type: enumText(['PITCH', 'BASE', 'NO_PITCH', 'SUB'], 32, required),
-        inPlay: bool({ defaultValue: false }),
-        isStrike: bool({ defaultValue: false }),
-        isBall: bool({ defaultValue: false }),
-        pitcherName: text(100, required),
-        catcherName: text(100, optional),
-        batterName: text(100, required),
-        pitchCode: enumText(['S', 'SW', 'B', 'F', 'FT', 'FOUL_BUNT', 'TRY_BUNT', 'BUNT', 'H'], 16, optional),
-        pitchType: enumText(['FF', 'SI', 'FC', 'KN', 'SL', 'CU', 'CH', 'FO', 'FS'], 16, optional),
-        velocity: text(20, optional),
-        coordX: text(20, optional),
-        coordY: text(20, optional),
-        fielderNames: json(optional),
-        runners: json({ defaultValue: [], array: 'json' }),
-        createdAt
-    },
-    runner: {
-        id: generatedId,
-        // eventId: id(required),
-        runnerSeq: smallint(required),
-        type: enumText(['PA', 'ADVANCE', 'SB', 'CS', 'CS_E', 'PO'], 16, required),
-        runnerName: text(100, required),
-        isOut: bool({ defaultValue: false }),
-        scored: bool({ defaultValue: false }),
-        isRBI: bool({ defaultValue: false }),
-        isER: bool({ defaultValue: false }),
-        erPitcherName: text(100, optional),
-        createdAt
-    }
-};
-
-const insertColumns = {
-    game: Object.keys(gameFields).filter((column) => !['id', 'createdAt'].includes(column)),
-    pa: Object.keys(tableFields.pa).filter((column) => !['id', 'gameId'].includes(column)),
-    gameBatterBox: Object.keys(tableFields.gameBatterBox).filter((column) => !['id', 'gameId'].includes(column)),
-    gamePitcherBox: Object.keys(tableFields.gamePitcherBox).filter((column) => !['id', 'gameId'].includes(column)),
-    events: Object.keys(tableFields.events).filter((column) => !['id', 'paId', 'createdAt'].includes(column)),
-    runner: Object.keys(tableFields.runner).filter((column) => !['id', 'eventId', 'createdAt'].includes(column))
-};
-
-const jsonColumnsByTable = Object.fromEntries(
-    Object.entries({ game: gameFields, ...tableFields })
-        .map(([table, fields]) => [table, new Set(Object.keys(fields).filter((column) => fields[column].type === 'json'))])
-);
-
-const collectionSchemas = { game: gameFields, ...tableFields };
-
-function isPlainObject(value) {
-    return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 function isValidDate(value) {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-    const parsed = new Date(`${value}T00:00:00.000Z`);
-    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+    if (typeof value !== 'string') return false;
+    // const date = value.match(/^(\d{4}-\d{2}-\d{2})(?:[ T].*)?$/);
+    const date = value.match(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+    if (!date) return false;
+    return true;
+    // const parsed = new Date(`${date[1]}T00:00:00Z`);
+    // return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date[1];
 }
 
-function isValidId(value) {
-    if (typeof value === 'number') return Number.isSafeInteger(value) && value > 0;
-    if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) return false;
-    return BigInt(value) <= 9223372036854775807n;
+function toSafeInteger(value) {
+    if (typeof value === 'number' && Number.isSafeInteger(value)) return value;
+    if (typeof value === 'string' && /^-?\d+$/.test(value.trim())) {
+        const parsed = Number(value);
+        if (Number.isSafeInteger(parsed)) return parsed;
+    }
+    return undefined;
 }
 
-function validateJsonValue(value, rule, path, errors) {
-    if (rule.object && !isPlainObject(value)) errors.push(`${path} 必須是 JSON 物件`);
-    if (!rule.array) return;
-    if (!Array.isArray(value)) {
-        errors.push(`${path} 必須是 JSON 陣列`);
-        return;
-    }
-    value.forEach((item, index) => {
-        const itemPath = `${path}[${index}]`;
-        if (rule.array === 'enum' && !rule.values.includes(item)) {
-            errors.push(`${itemPath} 必須是以下其中一個值：${rule.values.join(', ')}`);
-        } else if (rule.array === 'score') {
-            const validScore = Number.isInteger(item) && item >= 0
-                || typeof item === 'string' && /^\d+$/.test(item);
-            if (!validScore) errors.push(`${itemPath} 必須是非負整數或整數字串`);
-        } else if (rule.array === 'json' && (item === undefined || typeof item === 'function')) {
-            errors.push(`${itemPath} 不是有效的 JSON 值`);
-        }
-    });
+function normalizeDecimal(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function validateField(value, rule, path, errors) {
-    if (value === undefined) {
-        if (rule.required) errors.push(`${path} 為必填欄位`);
-        return;
-    }
-    if (value === null) {
-        if (!rule.nullable) errors.push(`${path} 不可為 null`);
-        return;
-    }
+function normalizeRawGame(game) {
+    const gameId = game.gameId;
+    const date = game.date;
+    // const normalizedDate = typeof date === 'string' ? date.match(/^(\d{4}-\d{2}-\d{2})/)?.[1] : undefined;
+    const pa = [];
+    const batterBox = [];
+    const pitcherBox = [];
+    const events = [];
+    const runners = [];
 
-    switch (rule.type) {
-        case 'text': {
-            if (typeof value !== 'string') {
-                errors.push(`${path} 必須是字串`);
-                return;
+    for (const side of ['away', 'home']) {
+        const sideUpper = side.toUpperCase();
+        for (const [index, row] of (game[`${side}BatterBox`] || []).entries()) {
+            const extra = {};
+            for (const [key, value] of Object.entries(row)) {
+                if (!['order', 'playerId', 'playerNumber', 'playerName', 'PA', 'AB', 'R', 'H', 'RBI', 'BB', 'SO', 'HR', 'SB'].includes(key)) extra[key] = value;
             }
-            if (Array.from(value).length > rule.maxLength) errors.push(`${path} 最多 ${rule.maxLength} 個字元`);
-            if (rule.values && !rule.values.includes(value)) errors.push(`${path} 必須是以下其中一個值：${rule.values.join(', ')}`);
-            break;
+            batterBox.push({
+                gameId: gameId,
+                side: sideUpper,
+                order: toSafeInteger(row.order) ?? index + 1,
+                playerName: row.playerName,
+                pa: toSafeInteger(row.PA) ?? 0,
+                ab: toSafeInteger(row.AB) ?? 0,
+                r: toSafeInteger(row.R) ?? 0,
+                h: toSafeInteger(row.H) ?? 0,
+                rbi: toSafeInteger(row.RBI) ?? 0,
+                bb: toSafeInteger(row.BB) ?? 0,
+                so: toSafeInteger(row.SO) ?? 0,
+                hr: toSafeInteger(row.HR) ?? 0,
+                sb: toSafeInteger(row.SB) ?? 0,
+                extraStats: extra
+            });
         }
-        case 'integer':
-            if (!Number.isSafeInteger(value)) errors.push(`${path} 必須是安全範圍內的整數`);
-            else if (value < rule.min || value > rule.max) errors.push(`${path} 超出資料庫欄位可儲存範圍 (${rule.min} 至 ${rule.max})`);
-            break;
-        case 'decimal': {
-            const max = 10 ** (rule.precision - rule.scale) - 10 ** -rule.scale;
-            if (typeof value !== 'number' || !Number.isFinite(value)) errors.push(`${path} 必須是有限數值`);
-            else if (Math.abs(value) > max) errors.push(`${path} 超出 NUMERIC(${rule.precision}, ${rule.scale}) 可儲存範圍`);
-            break;
+
+        for (const [index, row] of (game[`${side}PitcherBox`] || []).entries()) {
+            const extra = {};
+            for (const [key, value] of Object.entries(row)) {
+                if (!['order', 'playerId', 'playerNumber', 'playerName', 'IPOuts', 'NP', 'H', 'HR', 'BB', 'SO', 'R', 'ER', 'decision'].includes(key)) extra[key] = value;
+            }
+            pitcherBox.push({
+                gameId: gameId,
+                side: sideUpper,
+                order: toSafeInteger(row.order) ?? index + 1,
+                playerName: row.playerName,
+                outs: toSafeInteger(row.IPOuts) ?? 0,
+                np: toSafeInteger(row.NP) ?? 0,
+                h: toSafeInteger(row.H) ?? 0,
+                hr: toSafeInteger(row.HR) ?? 0,
+                bb: toSafeInteger(row.BB) ?? 0,
+                so: toSafeInteger(row.SO) ?? 0,
+                r: toSafeInteger(row.R) ?? 0,
+                er: toSafeInteger(row.ER) ?? 0,
+                decision: row.decision,
+                extraStats: extra
+            });
         }
-        case 'boolean':
-            if (typeof value !== 'boolean') errors.push(`${path} 必須是布林值`);
-            break;
-        case 'date':
-            if (!isValidDate(value)) errors.push(`${path} 必須是有效的 YYYY-MM-DD 日期`);
-            break;
-        case 'id':
-            if (!isValidId(value)) errors.push(`${path} 必須是正整數 ID`);
-            break;
-        case 'timestamp':
-            if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) errors.push(`${path} 必須是有效的日期時間`);
-            break;
-        case 'json':
-            validateJsonValue(value, rule, path, errors);
-            break;
-        default:
-            errors.push(`${path} 使用了未定義的驗證型別`);
+
+        for (const [index, row] of (game[`${side}PAList`] || []).entries()) {
+            const paSeq = index + 1;
+            pa.push({
+                // id: sourceId,
+                gameId: gameId,
+                paSeq: paSeq,
+                side: sideUpper,
+                inning: toSafeInteger(row.inning),
+                scored: row.scored,
+                batterName: row.batterName,
+                batterHand: row.batterHand,
+                pitcherName: row.pitcherName,
+                pitcherHand: row.pitcherHand,
+                catcherName: row.catcherName,
+                fielderNames: row.fielderNames,
+                paRound: toSafeInteger(row.paRound),
+                paOrder: toSafeInteger(row.paOrder),
+                isPH: row.isPH,
+                awayScores: toSafeInteger(row.awayScores),
+                homeScores: toSafeInteger(row.homeScores),
+                strikes: toSafeInteger(row.strikes),
+                balls: toSafeInteger(row.balls),
+                outs: toSafeInteger(row.outs),
+                bases: toSafeInteger(row.bases),
+                homeWE: normalizeDecimal(row.homeWE),
+                RE: normalizeDecimal(row.RE),
+                pitchCodes: row.pitchCodes,
+                results: row.result || null,
+                RBI: toSafeInteger(row.RBI) ?? 0,
+                locationCode: row.locationCode,
+                trajectory: row.trajectory || null,
+                hardness: row.hardness || null,
+                endAwayScores: toSafeInteger(row.endAwayScores),
+                endHomeScores: toSafeInteger(row.endHomeScores),
+                endOuts: toSafeInteger(row.endOuts),
+                endBases: toSafeInteger(row.endBases),
+                WPA: normalizeDecimal(row.WPA),
+                RE24: normalizeDecimal(row.RE24)
+            });
+
+            for (const [index, event] of (row.events || []).entries()) {
+                const eventSeq = index + 1;
+                events.push({
+                    // id: eventId,
+                    paSeq: paSeq,
+                    side: sideUpper,
+                    eventSeq: eventSeq,
+                    type: event.type,
+                    inPlay: event.inPlay,
+                    isStrike: event.isStrike,
+                    isBall: event.isBall,
+                    pitcherName: event.pitcherName,
+                    catcherName: event.catcherName,
+                    batterName: event.batterName,
+                    pitchCode: event.pitchCode,
+                    pitchType: event.pitchType,
+                    velocity: event.velocity,
+                    coordX: event.coordX,
+                    coordY: event.coordY,
+                    fielderNames: event.fielderNames,
+                    // runners: event.runners || []
+                });
+                for (const [index, runner] of (event.runners || []).entries()) {
+                    const runnerSeq = index + 1;
+                    runners.push({
+                        // eventId,
+                        paSeq: paSeq,
+                        eventSeq: eventSeq,
+                        side: sideUpper,
+                        runnerSeq: runnerSeq,
+                        type: runner.type,
+                        runnerName: runner.runnerName,
+                        isOut: runner.isOut,
+                        scored: runner.scored,
+                        isRBI: runner.isRBI,
+                        isER: runner.isER,
+                        erPitcherName: runner.ERPitcherName
+                    });
+                }
+            }
+        }
     }
+
+    return {
+        game: {
+            seasonId: game.seasonId,
+            season: game.season,
+            seq: toSafeInteger(game.seq),
+            date: date,
+            stadium: game.stadium,
+            awayTeamId: game.awayTeamId,
+            awayTeam: game.awayTeam,
+            awayScores: game.awayScores || [],
+            homeTeamId: game.homeTeamId,
+            homeTeam: game.homeTeam,
+            homeScores: game.homeScores || []
+        },
+        pa: pa,
+        gameBatterBox: batterBox,
+        gamePitcherBox: pitcherBox,
+        Event: events,
+        Runner: runners
+    };
 }
 
-function validateRows(bundle, table, errors) {
-    const rows = bundle[table];
-    if (!Array.isArray(rows)) {
-        errors.push(`${table} 必須是陣列`);
-        return [];
-    }
-
-    rows.forEach((row, index) => {
-        const rowPath = `${table}[${index}]`;
-        if (!isPlainObject(row)) {
-            errors.push(`${rowPath} 必須是物件`);
-            return;
-        }
-        const allowed = collectionSchemas[table];
-        for (const column of Object.keys(row)) {
-            if (!Object.hasOwn(allowed, column)) errors.push(`${rowPath}.${column} 是未定義欄位`);
-        }
-        for (const [column, rule] of Object.entries(allowed)) {
-            validateField(row[column], rule, `${rowPath}.${column}`, errors);
-        }
-    });
-    return rows;
-}
-
-function validateUnique(rows, table, columns, errors) {
-    const keys = new Map();
-    rows.forEach((row, index) => {
-        if (!isPlainObject(row) || columns.some((column) => row[column] === undefined || row[column] === null)) return;
-        const key = columns.map((column) => String(row[column])).join('\u0000');
-        if (keys.has(key)) {
-            errors.push(`${table}[${index}] 與 ${table}[${keys.get(key)}] 的 ${columns.join('+')} 重複`);
-        } else {
-            keys.set(key, index);
-        }
-    });
-}
-
-// function validateGameBundle(game) {
-//     const errors = [];
-
-//     return errors;
-// }
-
-function validateImportBundle(game) {
+function validateImportBundle(input) {
     const errors = [];
-    if (!isPlainObject(game)) {
-        errors.push('game 必須是物件');
+    if (!isObject(input)) return ['匯入資料必須是物件'];
+
+    let bundle;
+    if (Array.isArray(input.pa) || Array.isArray(input.Event) || isObject(input.game)) {
+        bundle = {
+            game: input.game || {},
+            pa: input.pa || [],
+            gameBatterBox: input.gameBatterBox || [],
+            gamePitcherBox: input.gamePitcherBox || [],
+            Event: input.Event || [],
+            Runner: input.Runner || []
+        };
     } else {
-        Object.keys(game).forEach((column) => {
-            if (!Object.hasOwn(gameFields, column)) errors.push(`game.${column} 是未定義欄位`);
-        });
-        Object.entries(gameFields).forEach(([column, rule]) => {
-            validateField(game[column], rule, `game.${column}`, errors);
-        });
+        bundle = normalizeRawGame(input);
+    }
+    if (!bundle.game.date && bundle.game.gameDate) {
+        bundle.game = { ...bundle.game, date: bundle.game.gameDate };
     }
 
-    // const rows = Object.fromEntries(gameFields.map((table) => [table, validateRows(game, table, errors)]));
-    const rows = Object.fromEntries(object.keys(gameFields).map((table) => [table, validateRows(game, table, errors)])
-);
+    const requiredGame = [
+        ['seasonId', '字串'], ['season', '字串'], ['seq', '整數'], ['date', 'YYYY-MM-DD 日期'],
+        ['stadium', '字串'], ['awayTeamId', '字串'], ['awayTeam', '字串'], ['homeTeamId', '字串'], ['homeTeam', '字串']
+    ];
+    for (const [key] of requiredGame) {
+        if (bundle.game[key] === undefined || bundle.game[key] === null) errors.push(`game.${key} 為必填欄位`);
+    }
+    if (bundle.game.date !== undefined && !isValidDate(bundle.game.date)) errors.push('game.date 必須是有效的 YYYY-MM-DD 日期');
+    if (!Number.isSafeInteger(bundle.game.seq)) errors.push('game.seq 必須是安全範圍內的整數');
+    if (!Number.isInteger(bundle.game.seq) || bundle.game.seq < -2147483648 || bundle.game.seq > 2147483647) {
+        errors.push('game.seq 超出資料庫欄位可儲存範圍');
+    }
+
+    for (const [table, rows] of Object.entries({ pa: bundle.pa, gameBatterBox: bundle.gameBatterBox, gamePitcherBox: bundle.gamePitcherBox, Event: bundle.Event, Runner: bundle.Runner })) {
+        if (!Array.isArray(rows)) errors.push(`${table} 必須是陣列`);
+    }
+
     const paIds = new Set();
-    const eventIds = new Set();
-    const paSourceIndexes = new Map();
-    const eventSourceIndexes = new Map();
+    for (const [index, row] of bundle.pa.entries()) {
+        if (!isObject(row)) {
+            errors.push(`pa[${index}] 必須是物件`);
+            continue;
+        }
+        for (const key of ['batterName', 'pitcherName', 'inning', 'awayScores', 'homeScores', 'strikes', 'balls', 'outs', 'bases', 'endAwayScores', 'endHomeScores', 'endOuts', 'endBases']) {
+            if (row[key] === undefined || row[key] === null) errors.push(`pa[${index}].${key} 為必填欄位`);
+        }
+        for (const key of ['inning', 'paRound', 'paOrder', 'awayScores', 'homeScores', 'strikes', 'balls', 'outs', 'bases', 'endAwayScores', 'endHomeScores', 'endOuts', 'endBases']) {
+            if (row[key] !== undefined && row[key] !== null && !Number.isSafeInteger(row[key])) errors.push(`pa[${index}].${key} 必須是安全範圍內的整數`);
+        }
+        const sourcePaId = row.id ?? `${row.side}-${row.paSeq}`;
+        if (sourcePaId !== undefined) paIds.add(String(sourcePaId));
+    }
 
-    rows.pa.forEach((row, index) => {
-        if (!isPlainObject(row)) return;
-        if (row.id !== undefined) {
-            const key = String(row.id);
-            if (paIds.has(key)) errors.push(`pa[${index}].id 重複`);
-            paIds.add(key);
-            paSourceIndexes.set(key, index);
-        }
-    });
-    rows.events.forEach((row, index) => {
-        if (!isPlainObject(row)) return;
-        if (row.id !== undefined) {
-            const key = String(row.id);
-            if (eventIds.has(key)) errors.push(`events[${index}].id 重複`);
-            eventIds.add(key);
-            eventSourceIndexes.set(key, index);
-        }
-        if (row.paId !== undefined && !paSourceIndexes.has(String(row.paId))) {
-            errors.push(`events[${index}].paId 找不到本次匯入的 pa.id`);
-        }
-    });
-    rows.runner.forEach((row, index) => {
-        if (isPlainObject(row) && row.eventId !== undefined && !eventSourceIndexes.has(String(row.eventId))) {
-            errors.push(`runner[${index}].eventId 找不到本次匯入的 events.id`);
-        }
-    });
+    // const eventIds = new Set();
+    // for (const [index, row] of bundle.Event.entries()) {
+    //     if (!isObject(row)) {
+    //         errors.push(`Event[${index}] 必須是物件`);
+    //         continue;
+    //     }
+    //     const sourcePaId = row.paId ?? `${row.side}-${row.paSeq}`;
+    //     if (!paIds.has(String(sourcePaId))) errors.push(`Event[${index}].paId 找不到本次匯入的 pa.id`);
+    //     const sourceEventId = row.id ?? `${sourcePaId}-event-${row.eventSeq}`;
+    //     if (sourceEventId !== undefined) eventIds.add(String(sourceEventId));
+    // }
+    // for (const [index, row] of bundle.Runner.entries()) {
+    //     if (isObject(row) && !eventIds.has(String(row.eventId))) errors.push(`Runner[${index}].eventId 找不到本次匯入的 events.id`);
+    // }
 
-    validateUnique(rows.pa, 'pa', ['paSeq'], errors);
-    validateUnique(rows.gameBatterBox, 'gameBatterBox', ['side', 'boxSeq'], errors);
-    validateUnique(rows.gamePitcherBox, 'gamePitcherBox', ['side', 'boxSeq'], errors);
-    validateUnique(rows.events, 'events', ['paId', 'eventSeq'], errors);
-    validateUnique(rows.runner, 'runner', ['eventId', 'runnerSeq'], errors);
     return errors;
 }
 
-module.exports = { gameFields, tableFields, insertColumns, jsonColumnsByTable, validateImportBundle };
+const jsonColumnsByTable = {
+    game: new Set(['awayScores', 'homeScores']),
+    pa: new Set(['fielderNames', 'pitchCodes']),
+    gameBatterBox: new Set(['extraStats']),
+    gamePitcherBox: new Set(['extraStats']),
+    Event: new Set(['fielderNames', 'runners']),
+    Runner: new Set()
+};
+
+module.exports = { normalizeRawGame, validateImportBundle, jsonColumnsByTable };

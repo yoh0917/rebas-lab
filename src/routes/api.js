@@ -62,7 +62,7 @@ function createApiRouter(pool) {
         const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
         const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
         const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-        const sortColumns = { date: '"gameDate"', seq: '"seq"', season: '"season"' };
+        const sortColumns = { date: '"date"', seq: '"seq"', season: '"season"' };
         const sort = sortColumns[req.query.sort] || sortColumns.date;
         const direction = req.query.order === 'asc' ? 'ASC' : 'DESC';
         const offset = (page - 1) * limit;
@@ -71,7 +71,7 @@ function createApiRouter(pool) {
         try {
             const [games, total] = await Promise.all([
                 pool.query(
-                    `SELECT g."id", g."seasonId", g."season", g."seq", g."gameDate", g."stadium",
+                    `SELECT g."id", g."seasonId", g."season", g."seq", g."date" AS "gameDate", g."stadium",
                             g."awayTeam", g."awayScores", g."homeTeam", g."homeScores",
                             COUNT(DISTINCT p."id")::int AS "paCount"
                      FROM "game" g LEFT JOIN "pa" p ON p."gameId" = CAST(g."id" AS TEXT)
@@ -102,11 +102,11 @@ function createApiRouter(pool) {
             ]);
             const paIds = paResult.rows.map((row) => row.id);
             const events = paIds.length
-                ? await pool.query('SELECT * FROM "Event" WHERE "paId" = ANY($1::bigint[]) ORDER BY "paId", "eventSeq"', [paIds])
+                ? await pool.query('SELECT * FROM "event" WHERE "paId" = ANY($1::bigint[]) ORDER BY "paId", "eventSeq"', [paIds])
                 : { rows: [] };
             const eventIds = events.rows.map((row) => row.id);
             const runners = eventIds.length
-                ? await pool.query('SELECT * FROM "Runner" WHERE "eventId" = ANY($1::bigint[]) ORDER BY "eventId", "runnerSeq"', [eventIds])
+                ? await pool.query('SELECT * FROM "runner" WHERE "eventId" = ANY($1::bigint[]) ORDER BY "eventId", "runnerSeq"', [eventIds])
                 : { rows: [] };
             res.json({ game, pa: paResult.rows, gameBatterBox: batters.rows, gamePitcherBox: pitchers.rows, Event: events.rows, Runner: runners.rows });
         } catch (error) {

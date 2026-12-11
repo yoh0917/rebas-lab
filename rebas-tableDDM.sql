@@ -1,9 +1,10 @@
+
 CREATE TABLE "game" (
     "id"                BIGSERIAL PRIMARY KEY,
     "seasonId"          VARCHAR(64) NOT NULL,          -- 賽事 ID，例 CPBL-2023-sk
     "season"            VARCHAR(100) NOT NULL,         -- 賽事名稱，例 中職2023年
     "seq"               INT NOT NULL,                  -- 比賽編號
-    "date"          DATE NOT NULL,                 -- 比賽日期（建議用 DATE 方便日期範圍查詢）
+    "date"              TIMESTAMP NOT NULL,            -- 比賽日期（建議用 DATE 方便日期範圍查詢）
     "stadium"           VARCHAR(100) NOT NULL,                -- 比賽場地
 
     "awayTeamId"        VARCHAR(64) NOT NULL,          -- 客場球隊 ID
@@ -28,8 +29,8 @@ CREATE TABLE "pa" (
     -- 系統識別與關聯鍵（匯入時從上層 JSON 帶入）
     "id" BIGSERIAL PRIMARY KEY,
     "gameId" VARCHAR(50) NOT NULL, -- 關聯至 games 表
+	"side"  VARCHAR(8) NOT NULL CHECK ("side" IN ('AWAY', 'HOME')),
     "paSeq" SMALLINT NOT NULL, -- 該場比賽打席流水號（維持順序用）
-    "side"  VARCHAR(8) NOT NULL CHECK ("side" IN ('AWAY', 'HOME')),
     -- 完全對應原始 pas 欄位
     "inning" SMALLINT NOT NULL, -- 局數
     "scored" BOOLEAN DEFAULT FALSE, -- 有得分
@@ -56,13 +57,14 @@ CREATE TABLE "pa" (
     ), -- 投球結果列表
 
     -- 打席內事件
-    "results" VARCHAR(20) CHECK (
-        "results" IN (
-            '1B', '2B', '3B', 'HR', 'IHR', 'SO', 'uBB', 'IBB', 'HBP', 
-            'GO', 'FO', 'FC', 'E', 'SH', 'SF', 'GIDP', 'DP', 'TP', 
-            'IH', 'IR', 'ID', 'IGNORE'
-        )
-    ), -- 打席結果
+    "results" VARCHAR(20),
+    --  CHECK (
+    --     "results" IN (
+    --         '1B', '2B', '3B', 'HR', 'IHR', 'SO', 'uBB', 'IBB', 'HBP', 
+    --         'GO', 'FO', 'FC', 'E', 'SH', 'SF', 'GIDP', 'DP', 'TP', 
+    --         'IH', 'IR', 'ID', 'IGNORE'
+    --     )
+    -- ), -- 打席結果
     "RBI" SMALLINT DEFAULT 0, -- 打點
     "locationCode" VARCHAR(20), -- 擊球落點
     "trajectory" VARCHAR(20) CHECK ("trajectory" IN ('G', 'L', 'F', 'P')), -- 滾地、平飛、高飛、內野高飛
@@ -74,7 +76,7 @@ CREATE TABLE "pa" (
     "WPA" NUMERIC(7, 4), -- 勝率增加
     "RE24" NUMERIC(7, 4), -- 得分期望值增加
 
-    CONSTRAINT "uqGameIdpaSeq" UNIQUE ("gameId", "side" ,"paSeq")
+    CONSTRAINT "uqGameIdpaSeq" UNIQUE ("gameId", "paSeq", "side")
 );
 
 
@@ -89,7 +91,7 @@ CREATE TABLE "gameBatterBox" (
     "id"                BIGSERIAL PRIMARY KEY,
     "gameId"            BIGINT NOT NULL REFERENCES "game"("id") ON DELETE CASCADE,
     "side"              VARCHAR(8) NOT NULL CHECK ("side" IN ('AWAY', 'HOME')),
-    "boxSeq"            SMALLINT NOT NULL,             -- 出賽順序
+    "order"             SMALLINT NOT NULL,             -- 打序
 
     "playerName"        VARCHAR(100) NOT NULL,
     "pa"                SMALLINT NOT NULL DEFAULT 0,   -- 打席
@@ -101,9 +103,9 @@ CREATE TABLE "gameBatterBox" (
     "so"                SMALLINT NOT NULL DEFAULT 0,   -- 三振
     "hr"                SMALLINT NOT NULL DEFAULT 0,   -- 全壘打
     "sb"                SMALLINT NOT NULL DEFAULT 0,   -- 盜壘
-    "extraStats"        JSONB NOT NULL DEFAULT '{}'::jsonb, -- 其他細項欄位備用
+    "extraStats"        JSONB NOT NULL DEFAULT '{}'::jsonb -- 其他細項欄位備用
 
-    CONSTRAINT "uqGameSideBatterSeq" UNIQUE ("gameId","side","boxSeq")
+    --CONSTRAINT "uqGameSideBatterSeq" UNIQUE ("gameId","side")
 );
 
 -- 單場投手成績表
@@ -111,7 +113,7 @@ CREATE TABLE "gamePitcherBox" (
     "id"                BIGSERIAL PRIMARY KEY,
     "gameId"            BIGINT NOT NULL REFERENCES "game"("id") ON DELETE CASCADE,
     "side"              VARCHAR(8) NOT NULL CHECK ("side" IN ('AWAY', 'HOME')),
-    "boxSeq"            SMALLINT NOT NULL,             -- 登板順序
+    "order"             SMALLINT NOT NULL,             -- 登板順序
 
     "playerName"        VARCHAR(100) NOT NULL,
     "outs"              SMALLINT NOT NULL DEFAULT 0,   -- 投球出局數（建議存總出局數，比存 5.1 局好加總）
@@ -124,8 +126,8 @@ CREATE TABLE "gamePitcherBox" (
     "er"                SMALLINT NOT NULL DEFAULT 0,   -- 自責分
     "decision"          VARCHAR(8),                    -- W / L / HLD / SV / BS
     "extraStats"        JSONB NOT NULL DEFAULT '{}'::jsonb, -- 其他細項欄位備用
-
-    CONSTRAINT "uqGameSidePitcherSeq" UNIQUE ("gameId","side","boxSeq")
+	
+	CONSTRAINT "uqGameSidePitcherSeq" UNIQUE ("gameId","side","order")
 );
 
 -- CREATE INDEX "idxBatterBoxGameId" ON "gameBatterBoxes" ("gameId");
@@ -135,6 +137,7 @@ CREATE TABLE "gamePitcherBox" (
 
 CREATE TABLE "event" (
     "id"                BIGSERIAL PRIMARY KEY,
+	"side"              VARCHAR(8) NOT NULL CHECK ("side" IN ('AWAY', 'HOME')),
     "paId"              BIGINT NOT NULL REFERENCES "pa"("id") ON DELETE CASCADE,
     "eventSeq"          SMALLINT NOT NULL ,             -- 該打席內第幾個事件（1-based）
 
@@ -160,11 +163,10 @@ CREATE TABLE "event" (
 
     -- 守備異動與跑者狀態
     "fielderNames"      JSONB,                         -- 僅在與打席陣容不同時才有值
-    "runners"           JSONB NOT NULL DEFAULT '[]'::jsonb, -- 該事件跑者資訊陣列
 
-    "createdAt"         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    "createdAt"         TIMESTAMPTZ NOT NULL DEFAULT NOW()
 
-    CONSTRAINT "uqPaEventSeq" UNIQUE ("paId","eventSeq")
+    --CONSTRAINT "uqPaEventSeq" UNIQUE ("paId","eventSeq")
 );
 
 -- CREATE INDEX "idxPaEventsPaId" ON "plateAppearanceEvents" ("paId");
@@ -174,7 +176,9 @@ CREATE TABLE "event" (
 
 CREATE TABLE "runner" (
     "id"                BIGSERIAL PRIMARY KEY,
-    "eventId"           BIGINT NOT NULL,
+	"side"              VARCHAR(8) NOT NULL CHECK ("side" IN ('AWAY', 'HOME')),
+	"paId"              BIGINT NOT NULL REFERENCES "pa"("id") ON DELETE CASCADE,
+    "eventId"           BIGINT NOT NULL REFERENCES "event"("id") ON DELETE CASCADE,
     "runnerSeq"         SMALLINT NOT NULL,             -- 該事件 runners 陣列內序號（1-based）
 
     -- 跑壘型態與人員
@@ -190,14 +194,30 @@ CREATE TABLE "runner" (
     "isER"              BOOLEAN NOT NULL DEFAULT FALSE,
     "erPitcherName"     VARCHAR(100),                -- 非責失時為 NULL
 
-    "createdAt"         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    "createdAt"         TIMESTAMPTZ NOT NULL DEFAULT NOW()
 
-    CONSTRAINT "uqEventRunnerSeq" UNIQUE ("eventId", "runnerSeq"),
-    CONSTRAINT "Runner_eventId_fkey" FOREIGN KEY ("eventId")
-        REFERENCES "Event"("id") ON DELETE CASCADE
+    --CONSTRAINT "uqEventRunnerSeq" UNIQUE ("eventId", "runnerSeq")
 );
 
 -- CREATE INDEX "idxEventRunnersEventId" ON "eventRunners" ("eventId");
 -- CREATE INDEX "idxEventRunnersRunnerName" ON "eventRunners" ("runnerName");
 -- CREATE INDEX "idxEventRunnersErPitcher" ON "eventRunners" ("erPitcherName");
 -- CREATE INDEX "idxEventRunnersType" ON "eventRunners" ("type");
+
+
+SELECT * FROM "game";
+SELECT * FROM "gameBatterBox";
+SELECT * FROM "gamePitcherBox";
+SELECT * FROM "pa";
+SELECT * FROM "event"
+SELECT * FROM "runner"
+
+
+TRUNCATE TABLE 
+    "game", 
+    "gameBatterBox", 
+    "gamePitcherBox", 
+    "pa",
+    "event", 
+    "runner" 
+RESTART IDENTITY CASCADE;
