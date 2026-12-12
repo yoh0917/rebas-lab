@@ -10,6 +10,9 @@ function createPagesRouter(isAuthenticated) {
     });
     router.use(express.static(path.join(__dirname, '..', 'public')));
 
+    router.get('/game/:id', (req, res) => {
+        res.sendFile(path.join(__dirname, '..', 'public', 'game/game.html'));
+    });
     router.get('/import', (req, res) => {
         if (!isAuthenticated(req)) return res.redirect('/login');
         res.sendFile(path.join(__dirname, '..', 'public', 'import/import.html'));

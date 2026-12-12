@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>單場資料匯入 — RE:BASE</title>
+  <title>單場資料匯入 — Baseball-lab</title>
   <link rel="stylesheet" href="../styles.css">
+  <script src="/header.js" defer></script>
+  <script src="/footer.js" defer></script>
   <script src="/import/import.js" defer></script>
 </head>
-<body class="admin-page">
-  <header class="topbar"><a class="brand" href="/">RE<span>:</span>BASE <small>BASEBALL DATA</small></a><div class="header-actions"><span class="admin-status">管理者已登入</span><button id="logout" class="text-button">登出</button></div></header>
+<body class="admin-page" data-header="import">
+  <div id="site-header"></div>
   <main class="admin-shell">
     <p class="eyebrow">DATA MANAGEMENT</p>
     <h1>單場比賽資料匯入</h1>
@@ -21,18 +23,51 @@
         <strong id="file-label">拖放檔案至此，或點擊選擇</strong>
         <small>單場 JSON，檔案上限 25 MB</small>
       </label>
-      <div class="format-note"><strong>資料格式</strong><pre>{
-  "game": { "seasonId": "CPBL-2025", "season": "中職 2025", "seq": 1, "gameDate": "2025-04-01", "awayTeamId": "A", "awayTeam": "客隊", "homeTeamId": "H", "homeTeam": "主隊" },
-  "pa": [],
-  "gameBatterBox": [],
-  "gamePitcherBox": [],
-  "Event": [],
-  "Runner": []
-}</pre><small>Event.paId 對應 pa.id；Runner.eventId 對應 Event.id。關聯 ID 會在匯入時重新配對。</small></div>
+      <div class="format-note"><strong>資料格式（CPBL-2026-G1.json 格式）</strong><pre>{
+  "seasonId": "",
+  "season": "",
+  "seq": null,
+  "date": "",
+  "stadium": "",
+  "awayTeamId": "",
+  "awayTeam": "",
+  "awayScores": [],
+  "awayBatterBox": [{}],
+  "awayPitcherBox": [{}],
+  "awayPAList": [
+    {
+      "inning": null,
+      "batterName": "",
+      "pitcherName": "",
+      "paOrder": null,
+      "isPH": false,
+      "awayScores": null,
+      "homeScores": null,
+      "strikes": null,
+      "balls": null,
+      "outs": null,
+      "bases": null,
+      "events": [{}],
+      "result": "",
+      "RBI": null,
+      "endAwayScores": null,
+      "endHomeScores": null,
+      "endOuts": null,
+      "endBases": null
+    }
+  ],
+  "homeTeamId": "",
+  "homeTeam": "",
+  "homeScores": [],
+  "homeBatterBox": [{}],
+  "homePitcherBox": [{}],
+  "homePAList": [{}]
+}</pre><small>使用原始單場資料格式；客場與主場分別提供 BatterBox、PitcherBox、PAList，打席內的 events 與 runners 不需另外分成 Event 或 Runner 陣列。</small></div>
       <button id="import-button" class="primary-button" disabled>檢查並匯入 <span>→</span></button>
       <div id="import-message" class="import-message" role="status" aria-live="polite"></div>
     </section>
     <a class="back-link" href="/">← 返回比賽總覽</a>
   </main>
+  <div id="site-footer"></div>
 </body>
 </html>

@@ -62,12 +62,22 @@ function createApiRouter(pool) {
         const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
         const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
         const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+        const date = typeof req.query.date === 'string' ? req.query.date.trim() : '';
         const sortColumns = { date: '"date"', seq: '"seq"', season: '"season"' };
         const sort = sortColumns[req.query.sort] || sortColumns.date;
         const direction = req.query.order === 'asc' ? 'ASC' : 'DESC';
         const offset = (page - 1) * limit;
-        const filters = search ? 'WHERE "season" ILIKE $1 OR "awayTeam" ILIKE $1 OR "homeTeam" ILIKE $1 OR CAST("seq" AS TEXT) ILIKE $1' : '';
-        const args = search ? [`%${search}%`] : [];
+        const conditions = [];
+        const args = [];
+        if (search) {
+            args.push(`%${search}%`);
+            conditions.push(`("season" ILIKE $${args.length} OR "awayTeam" ILIKE $${args.length} OR "homeTeam" ILIKE $${args.length} OR CAST("seq" AS TEXT) ILIKE $${args.length})`);
+        }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            args.push(date);
+            conditions.push(`CAST("date" AS TEXT) LIKE $${args.length} || '%'`);
+        }
+        const filters = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
         try {
             const [games, total] = await Promise.all([
                 pool.query(
@@ -97,8 +107,8 @@ function createApiRouter(pool) {
             const game = gameResult.rows[0];
             const paResult = await pool.query('SELECT * FROM "pa" WHERE "gameId" = $1 ORDER BY "paSeq"', [String(game.id)]);
             const [batters, pitchers] = await Promise.all([
-                pool.query('SELECT * FROM "gameBatterBox" WHERE "gameId" = $1 ORDER BY "side", "boxSeq"', [game.id]),
-                pool.query('SELECT * FROM "gamePitcherBox" WHERE "gameId" = $1 ORDER BY "side", "boxSeq"', [game.id])
+                pool.query('SELECT * FROM "gameBatterBox" WHERE "gameId" = $1 ORDER BY "side", "order"', [game.id]),
+                pool.query('SELECT * FROM "gamePitcherBox" WHERE "gameId" = $1 ORDER BY "side", "order"', [game.id])
             ]);
             const paIds = paResult.rows.map((row) => row.id);
             const events = paIds.length

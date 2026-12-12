@@ -37,7 +37,7 @@ CREATE TABLE "pa" (
     "batterName" VARCHAR(50) NOT NULL, -- 打者名稱
     "batterHand" CHAR(1) CHECK ("batterHand" IN ('R', 'L', 'S')), -- 打者用手 (R / L / 左右開弓 S)
     "pitcherName" VARCHAR(50) NOT NULL, -- 投手名稱
-    "pitcherHand" CHAR(1) CHECK ("pitcherHand" IN ('R', 'L')), -- 投手用手 (R / L)
+    "pitcherHand" CHAR(1), --CHECK ("pitcherHand" IN ('R', 'L')), -- 投手用手 (R / L)
     "catcherName" VARCHAR(50), -- 捕手名稱
     "fielderNames" JSONB, -- 打席開始時的守備陣容（可能為 null）
     "paRound" SMALLINT, -- 進攻輪次
@@ -155,8 +155,8 @@ CREATE TABLE "event" (
     -- 投球與落點細節
     "pitchCode"         VARCHAR(16) CHECK ("pitchCode" IN ('S', 'SW', 'B', 'F', 'FT',
                                 'FOUL_BUNT', 'TRY_BUNT', 'BUNT', 'H')),                   -- 投球結果，例 B
-    "pitchType"         VARCHAR(16) CHECK ("pitchType" IN ('FF', 'SI', 'FC', 'KN', 'SL',
-                                'CU', 'CH', 'FO', 'FS')),                   -- 球種，例 FF
+    "pitchType"         VARCHAR(16), --CHECK ("pitchType" IN ('FF', 'SI', 'FC', 'KN', 'SL',
+                                --'CU', 'CH', 'FO', 'FS')),                   -- 球種，例 FF
     "velocity"          VARCHAR(20),                 -- 球速（非所有事件都有，可為 NULL）
     "coordX"            VARCHAR(20),                 -- X 座標（非所有事件都有，可為 NULL）
     "coordY"            VARCHAR(20),                 -- Y 座標（非所有事件都有，可為 NULL）

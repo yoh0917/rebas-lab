@@ -4,14 +4,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>使用者 — RE:BASE</title>
+  <title>使用者 — Baseball-lab</title>
   <link rel="stylesheet" href="../styles.css">
+  <script src="/header.js" defer></script>
+  <script src="/footer.js" defer></script>
   <script src="/login/login.js" defer></script>
 </head>
 
-<body class="admin-page">
-  <header class="topbar"><a class="brand" href="/">RE<span>:</span>BASE <small>BASEBALL DATA</small></a><a
-      class="admin-link" href="/">返回首頁 <span aria-hidden="true">↗</span></a></header>
+<body class="admin-page" data-header="login">
+  <div id="site-header"></div>
   <main class="auth-card">
     <p class="eyebrow">ADMIN ACCESS</p>
     <h1>使用者登入</h1>
@@ -23,6 +24,7 @@
       <button class="primary-button" type="submit">登入 <span>→</span></button>
     </form>
   </main>
+  <div id="site-footer"></div>
 </body>
 
 </html>

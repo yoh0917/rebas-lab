@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>比賽詳情 — Baseball-lab</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/header.js" defer></script>
+  <script src="/footer.js" defer></script>
+  <script src="/game/game.js" defer></script>
+</head>
+
+<body data-header="game">
+  <div id="site-header"></div>
+  <main class="page-shell game-detail-page">
+    <section id="game-header" class="game-detail-header">
+      <p class="muted">載入比賽資料中…</p>
+    </section>
+
+    <section class="detail-section" aria-labelledby="inning-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LINE SCORE</p>
+          <h2 id="inning-heading">逐局筆分</h2>
+        </div>
+      </div>
+      <div id="inning-score" class="table-wrap"><p class="table-empty">載入中…</p></div>
+    </section>
+
+    <section class="detail-section" aria-labelledby="pa-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PLATE APPEARANCES</p>
+          <h2 id="pa-heading">逐打席成績</h2>
+        </div>
+      </div>
+      <div id="pa-tabs" class="team-tabs" role="tablist" aria-label="切換主客場打席"></div>
+      <div id="pa-list" class="table-wrap"><p class="table-empty">載入中…</p></div>
+    </section>
+
+    <section class="detail-section" aria-labelledby="pitcher-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PITCHER BOX</p>
+          <h2 id="pitcher-heading">投手成績</h2>
+        </div>
+      </div>
+      <div id="pitcher-list" class="table-wrap"><p class="table-empty">載入中…</p></div>
+    </section>
+
+    <div id="site-footer"></div>
+  </main>
+</body>
+
+</html>
