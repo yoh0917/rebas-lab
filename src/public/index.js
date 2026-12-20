@@ -49,24 +49,10 @@ function formatLocalDate(value) {
   const match = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}))?/);
   if (!match) return text;
   const [, year, month, day, hour, minute] = match;
-  let date;
   if (hour !== undefined) {
-    date = text.includes('Z') || /[+-]\d{2}:?\d{2}$/.test(text)
-      ? new Date(text)
-      : new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
-  } else {
-    date = new Date(Number(year), Number(month) - 1, Number(day));
+    return `${year}-${month}-${day} ${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
   }
-  if (Number.isNaN(date.getTime())) return text;
-  const formattedYear = date.getFullYear();
-  const formattedMonth = String(date.getMonth() + 1).padStart(2, '0');
-  const formattedDay = String(date.getDate()).padStart(2, '0');
-  if (hour !== undefined) {
-    const formattedHour = String(date.getHours()).padStart(2, '0');
-    const formattedMinute = String(date.getMinutes()).padStart(2, '0');
-    return `${formattedYear}-${formattedMonth}-${formattedDay} ${formattedHour}:${formattedMinute}`;
-  }
-  return `${formattedYear}-${formattedMonth}-${formattedDay}`;
+  return `${year}-${month}-${day}`;
 }
 
 function formatLocalTime(value) {
@@ -75,12 +61,6 @@ function formatLocalTime(value) {
   const match = text.match(/(?:T|\s)(\d{2}):(\d{2})/);
   if (!match) return '—';
   const [, hour, minute] = match;
-  if (/Z$/.test(text) || /[+-]\d{2}:?\d{2}$/.test(text)) {
-    const date = new Date(text);
-    if (!Number.isNaN(date.getTime())) {
-      return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-    }
-  }
   return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
 }
 
